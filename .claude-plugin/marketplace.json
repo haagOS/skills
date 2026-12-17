@@ -1,12 +1,12 @@
 {
   "name": "haagos",
   "owner": { "name": "Christoph Haag", "url": "https://github.com/haagOS" },
-  "metadata": { "description": "Skills by haagOS for planning and challenging work before it gets built." },
+  "metadata": { "description": "Skills by haagOS for planning, challenging, and cross-model peer reviewing work." },
   "plugins": [
     {
       "name": "haagos",
       "source": "./",
-      "description": "Plan and challenge work before it gets built: haagos-plan and haagos-challenge."
+      "description": "Plan, challenge, and peer-review work across models: haagos-plan, haagos-challenge, and haagos-peer-review."
     }
   ]
 }
