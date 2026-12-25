@@ -23,7 +23,7 @@ When the proposal was authored by this session or the invoker (or `blind` is req
 1. Read the proposal, linked items, relevant docs, and touched code; inspect the running app when UI is involved and runnable. Present no finding without evidence.
 2. Attack four axes in order:
    - **Design problems:** missing actors/axes, rules broken by their own examples, claims disproved by code.
-   - **Missing options:** an unconsidered Option C, stale rejections, or "consistent with X" where X solved a different question.
+   - **Missing options.** Check for an overlooked Option C, stale rejections and precedents that solved a different problem. Consider using a built-in platform or library feature, choosing a simpler fallback or accepting the limitation. Say what users would lose.
    - **Contradictions:** internal invariants, shipped behavior (run concrete inputs through current code vs the proposed rule where runnable), repo docs, or glossary (treat undefined, overloaded, or duplicate terms as contradictions where the repo maintains a glossary). Quote both sides.
    - **Open questions:** undecided cases that change the design, including examples whose expected result cannot be derived from the proposal's own rules.
 3. Against a **plan**, also check: every task has a falsifiable verification (name the broken input/line that turns it red), every raised edge case has an explicit owner (a pinned verification or explicit out-of-scope note), no orphan tasks or unused load-bearing decisions, and no single measurement over-generalized.
@@ -32,6 +32,8 @@ When the proposal was authored by this session or the invoker (or `blind` is req
    - **What I attacked:** axes swept, what held, and what was deliberately skipped — required even when nothing is found, because without it a clean sweep is indistinguishable from a lazy one.
    - **What I'd change before blessing:** the shortest set of amendments that resolves your objections.
 6. **Two-way challenge:** Test user pushback against code and measurements; never cave to authority, only to evidence. End each round with a one-line convergence recap (settled vs open).
-7. **Hard fence:** Discussion only — no code, mockups, or tracker/plan-file edits until the user says settled. Then confirm target and content before publishing to a tracker or writing a plan file. Triage separate problems using the repo's gate (if none: classify only reachable data corruption, broken user flows, or invariant violations — consolidated per area; unreachable limitations become a sentence in the doc that owns the rule; never file missing tests; drop the rest) and **propose** filing survivors — file only with explicit user permission. Planning stays in `haagos-plan`.
+7. **Discussion only.** No code, mockups, tracker edits or plan-file edits until the user says settled. Then confirm target and content before publishing to a tracker or writing a plan file. Planning stays in `haagos-plan`.
+
+Triage separate problems using the repo's gate. Without one, group reachable data corruption, security flaws, broken user flows and invariant violations by area. **Propose** filing those and file only with explicit user permission. Suggest documenting unreachable limitations in the owning doc. Never file missing tests. Drop the rest.
 
 Write in plain English with short sentences and no filler.
