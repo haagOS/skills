@@ -1,6 +1,6 @@
 {
   "name": "haagos",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Plan, challenge, and peer-review work across models: haagos-plan, haagos-challenge, and haagos-peer-review.",
   "author": { "name": "Christoph Haag", "url": "https://github.com/haagOS" },
   "repository": "https://github.com/haagOS/skills",

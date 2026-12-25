@@ -34,21 +34,21 @@ Matt Pocock's [skills](https://github.com/mattpocock/skills) are excellent at th
 
 Stages 0 to 5 run without you. You see the plan once, at stage 6. The autonomy is not there to save round-trips. It is there to make the options better before you see them.
 
-**0 — Reconcile.** Issues go stale, and many are a few sentences long. The code has moved on, or it already answers the question, or it disagrees with the issue. The first output is a numbered list: what the code says that the issue does not. The plan builds on the status quo, not on the issue's memory of it.
+**0 — Reconcile.** Issues go stale, and many are a few sentences long. The first output is a numbered list of what the code says that the issue leaves out or gets wrong. If an acceptance criterion goes beyond the product's documented scope, the agent checks whether you're deliberately extending it.
 
-**1 — Forks, gates and the input sweep.** Every open question is tested: is it a *fork* (the two answers lead to different work) or just a parameter? Does it *gate* another question (its answer changes what the other one means)? Those are ordered first. Then a sweep over inputs (missing parts, user-typed variants, round-trips, unknown-but-legal values) finds technical blind spots. Dropping a case is the default outcome, and the sweep reports what it dropped before what it kept.
+**1 — Forks, gates and the input sweep.** Is an open question a *fork* (the two answers lead to different work) or just a parameter? Does it *gate* another question (its answer changes what the other one means)? Those go first. Then a sweep over inputs (missing parts, user-typed variants, round-trips, unknown-but-legal values) reports dropped cases before kept ones. An editor might skip custom layout for a particular script and still have to save and reload every character intact.
 
 **2 — Research.** Many technical questions already have good answers at a general level. One subagent per question (when available), and every brief starts with *whether* the thing should exist at all before *how* to build it. Answers need evidence: a file, a spec quote, a measurement.
 
-**3 — Decide, or escalate.** Here the agent decides what it can and escalates only on six triggers: forks, preferences with no evidence in the repo, one-way doors, precedents, real contradictions, and things only you can verify. Every autonomous decision goes on a **Decided without you** list with its reason.
+**3 — Decide, or escalate.** The agent brings you forks, preferences with no evidence in the repo, one-way doors, precedents, real contradictions, things only you can verify and **disproportionate costs**. If keeping a cursor a few pixels shorter means tracking every tap and keystroke, you get to weigh that cost against living with the taller cursor. Every autonomous decision goes on a **Decided without you** list with its reason.
 
 **4 — Coherence.** The whole plan is read as one thing. Every added piece has to earn its keep, new public APIs are exercised with 2–3 real or representative call-site snippets, and the split test extracts only separable design surfaces.
 
-**5 — Blind challenge or peer settle.** By default, `haagos-challenge` runs in a fresh subagent with only the written plan. In `settle` mode, a peer from another model family runs that blind challenge first (with an attack list), then settles reversible technical forks (confined to unreleased code) and documented precedents over up to 2 rounds per question — while still escalating unresolved disagreements, preferences, one-way doors, contradictions, and verification gaps.
+**5 — Blind challenge or peer settle.** By default, `haagos-challenge` runs in a fresh subagent with only the written plan. In `settle` mode, a peer from another model family runs that blind challenge first (with an attack list), then settles reversible technical forks (confined to unreleased code) and documented precedents over up to 2 rounds per question. All other triggers and unresolved disagreements still come to you. Even unanimous peers need your approval to relax a requirement.
 
 **6 — Present.** A short header first, then one decision at a time (blocking ones first, each with concrete examples and reversal cost for forks; picking a non-recommended fork triggers replanning). Then the full draft plan and peer rationales in chat, naming the target destination.
 
-**7 — Write it down.** One approval of the full draft naming its target writes the plan into the issue (with research in a collapsed comment) or a gitignored `plans/` file (checking for collisions).
+**7 — Write it down.** Each task gets a check that can fail. The agent simplifies oversized tests before justifying what remains. If you choose a risky workaround, the plan records a fallback and when to stop patching. One approval of the full draft naming its target writes the plan into the issue (with research in a collapsed comment) or a gitignored `plans/` file (checking for collisions).
 
 ## What you get
 
@@ -60,16 +60,17 @@ Stages 0 to 5 run without you. You see the plan once, at stage 6. The autonomy i
 
 ## `haagos-challenge` on its own
 
-`haagos-challenge` is its own skill so you can run it anytime on a plan, issue, design doc or pasted idea — after you answer questions, after a decision changes, or before you build. It tests runnable shipped behavior with concrete inputs, checks that plan verifications can actually fail, and always ends with an attack list so "nothing found" means something.
+`haagos-challenge` is its own skill so you can run it anytime on a plan, issue, design doc or pasted idea. It asks what you'd lose by using built-in behavior, choosing a simpler fallback or accepting a limitation. It tests runnable shipped behavior with concrete inputs, checks that plan verifications can actually fail, and always ends with an attack list so "nothing found" means something.
 
 ## How `haagos-peer-review` works
 
 Use `haagos-peer-review` for **code diffs, branches, and PRs** (`review`) or for **settling named open questions** (`settle`) with another model family:
 
-- **Irreversibility lens:** Briefs steer the peer away from style nitpicks toward hard-to-undo decisions, public/library API ergonomics, architecture, framework idioms, contradictions, gaps, and performance.
-- **Validate, don't rubber-stamp:** The lead agent checks every peer claim against code, docs, and tests before touching anything. Valid findings get reported (and fixed only if you authorized fixes); invalid ones get rebutted with evidence.
-- **Safe defaults & fresh rounds:** `review` is read-only by default (fixing code and publishing to a PR/tracker require explicit permission). Each re-review round starts in a fresh peer context (capped at 3 rounds by default when iterating), carrying forward prior findings, fixes, and open rebuttals.
-- **Graceful fallback:** If your host cannot delegate to another model family or independent subagent, the skill says so plainly and hands you a self-contained brief to run elsewhere — never calling self-review blind or peer-settled.
+- **Irreversibility and proportionality.** The peer examines hard-to-undo choices, API ergonomics, architecture, framework idioms, contradictions, gaps and performance. It also asks whether the benefit warrants the code and tests.
+- **Blockers and optional findings.** The lead agent checks every claim against code, docs and tests, rebuts invalid claims and triages unrelated bugs separately. With `fix`, it addresses blockers and small, directly relevant optional corrections that need no new mechanism.
+- **When to stop.** Before fixing even a blocker, the agent checks whether a minor benefit needs a fragile workaround or a patch has introduced another fault in it. It explains the fallback and asks you to decide if that would change the requirements.
+- **Review limits.** The default is one read-only pass with one reviewer. `iterate` allows up to two rounds and `iterate N` allows up to N, counting the first review. Only blocker fixes warrant another round. Each starts in a fresh context with the prior findings, fixes and open rebuttals. The lead verifies the final fixes and flags any the peer hasn't seen. Publishing still needs separate permission.
+- **Graceful fallback.** If your host cannot delegate to another model family or independent subagent, the skill says so plainly and hands you a self-contained brief to run elsewhere. It never calls self-review blind or peer-settled.
 
 ## Install
 

@@ -9,7 +9,7 @@ description: >-
   draft, use haagos-challenge instead.
 ---
 
-**Input:** Target (diff, branch, or PR for `review`; named open questions or design tradeoffs for `settle`), optional peer model/effort, mode (`review` default, or `settle`), and optional explicit permissions (`fix` to apply validated code changes, `iterate [N]` for re-review rounds, `publish` to post to a PR or tracker, or other follow-on actions).
+Use `review` (default) for a diff, branch or PR and `settle` for named questions or design tradeoffs. The user can specify a peer model and effort. In `review`, `fix` authorizes code changes, `iterate [N]` allows rechecks and `publish` allows posting to a PR or tracker. Each permission is separate.
 
 ## Orient & permission precedence
 
@@ -24,24 +24,29 @@ Read the repo's rules first (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING`, architect
   2. **Unspecified peer:** Prefer an authorized **different model family** (whether on another provider or the same provider); otherwise use an independent fresh-context subagent.
   3. **No independent delegation available (or prohibited by host/privacy policy):** Disclose the limitation plainly, never label self-review as blind or peer-settled, and offer a self-contained transferable brief the user can run elsewhere.
   Always report which model/peer actually ran.
-- **Fresh context per round:** Start a fresh peer context for every new review or re-check round; carry forward a compact summary of prior findings, applied fixes, and open rebuttals.
-- **Irreversibility lens** (include in every brief): focus on hard-to-undo decisions, public/library API boundaries and caller ergonomics, architecture, framework idioms and best practices, contradictions against repo docs or shipped behavior, gaps, edge cases, and performance. Compatibility weighs heavily only once the project has users, stored data, or external consumers. Ignore style nitpicks unless they hide bugs.
+- **Fresh context.** Use one reviewer per round unless the user asks for more. Start fresh each round with a compact summary of prior findings, fixes and open rebuttals.
+
+Include both questions in every brief. Ignore style nitpicks unless they hide bugs.
+
+- **What is hard to undo?** Check public API boundaries and caller ergonomics, architecture, framework idioms, contradictions with docs or shipped behavior, reachable gaps and edge cases, and performance. Weigh compatibility heavily once there are users, stored data or external consumers.
+- **Is the cost proportionate?** Compare the user benefit with the cost of workarounds, custom replacements for library features and brittle tests. Check documented scope. Identify simpler approaches and the cost of accepting a limitation.
 
 ## Mode A — Implementation / PR review (`review`)
 
 **Default is read-only (findings only).** Do not modify code unless the user explicitly authorized fixes, and verify you are on the intended checkout/branch before editing. Never publish comments, PR edits, or new issues without explicit `publish` permission.
 
-1. Send the peer a self-contained brief (scope, diff/branch/PR, relevant docs, and the irreversibility lens) asking for numbered findings with `file:line` evidence and no edits.
-2. **Validate every claim yourself** against code, docs, and tests before acting. Never cave to authority — only to evidence. Classify each finding:
-   - **Valid:** report (and fix only if authorized).
-   - **Invalid:** rebut with evidence; never change code just to appease a reviewer.
-   - **Out of scope:** classify using the repo's triage gate (if none: reachable data corruption, broken user flows, or invariant violations — consolidated per area; never file missing tests; unreachable limitations become a sentence in the owning doc; drop the rest). **Propose** filing survivors — file only with `publish` permission.
-3. **If authorized to fix:** apply valid fixes, verify each (covering tests + live/visual check for UI), and follow the repo's verification/comment/test gates. Halt if a fix cannot be verified.
-4. **Iterate (`iterate [N]`, default cap 3 rounds):**
-   - With `fix` authorized: if substantive fixes landed (especially touching public APIs or architecture), run a fresh review round carrying forward prior findings, applied fixes, and open rebuttals.
-   - In read-only mode: run a single pass unless the user asked for multiple independent peers or re-checks after external edits.
-   - Stop when a round returns clean/nitpicks-only, verification is unavailable, disagreement repeats, or the round cap is reached.
-5. Report all findings, verdicts, and any unresolved items concisely. Never execute follow-on actions (commit, push, merge, publish) after failed verification or unresolved blocking findings.
+1. **Brief the peer.** Supply the scope, diff or target, relevant docs and both questions above. Request numbered blockers and optional findings with `file:line` evidence and no edits.
+2. **Validate every claim yourself** against code, docs and tests before acting. Rebut invalid claims with evidence. Triage bugs outside the change separately before classifying confirmed findings in scope.
+   - **Blocker.** Use the repo's definition. Otherwise a finding blocks approval if it regresses supported behavior, violates an explicit acceptance criterion, loses data, compromises security, breaks an important flow or violates an invariant or public contract.
+   - **Optional.** Report other valid findings briefly. They never justify reopening an approved PR or starting another round.
+3. **Stop rule — check before fixing or iterating, even for blockers.** If a minor benefit requires a fragile workaround or a patch causes another fault in that workaround, stop patching it. Name the fragile dependency, the simpler fallback and what users would lose.
+   - If the fallback preserves agreed requirements, recommend it and apply it only with `fix` permission. Otherwise ask the user to decide. Until resolved, pause work on that mechanism and further review rounds. Independent authorized fixes can continue.
+   - Revisit an informed choice only on new evidence. A fault in a necessary mechanism follows the normal fix process.
+4. **With `fix` permission**, address blockers. Also fix small, directly relevant optional findings when they're verifiable and need no new mechanism. Verify every fix with covering tests and a live visual check for UI. Follow repo verification, comment and test rules. Halt if verification fails or is unavailable.
+5. **Review limits.** Default to one pass. `iterate` allows **2 total rounds**. `iterate N` allows **N total rounds**. Both count the first review. Recheck only after a blocker fix, including an external fix in read-only mode. Stop when a round finds no blockers, disagreement repeats or the cap is reached.
+6. **Report** findings, verdicts and unresolved items concisely. A verified fix can resolve a blocker in the last round unless another review is required. Identify any fixes the peer hasn't seen. Never approve, commit, push, merge or publish without authorization, with an unresolved blocker or pending user decision, or after failed or unavailable verification.
+
+For separate bugs, use the repo's triage gate. Without one, group reachable data corruption, security flaws, broken user flows and invariant violations by area. Propose filing those, and file only with `publish` permission. Suggest documenting unreachable limitations in the owning doc. Never file missing tests. Drop the rest.
 
 ## Mode B — Settling open questions (`settle`)
 
@@ -55,8 +60,9 @@ Definitions when used standalone: a **fork** is a question whose answers lead to
    - Unresolved disagreement after 2 rounds on a question.
    - Product or UX preference tradeoffs with no repo evidence.
    - One-way doors (data loss, destructive migrations, external state, published APIs).
-   - Unresolvable contradictions between governing docs or shipped behavior.
+   - Unresolved conflicts with documented scope, governing docs or shipped behavior.
    - Verification gaps requiring the user's eyes, device, or environment.
+   - Disproportionate cost, even if reversal is cheap. When a minor benefit requires a fragile workaround, a custom replacement for a platform or library feature, or excessive test machinery, show the evidence, simpler fallback and user impact. Only the user can relax an agreed requirement.
 4. Present **Settled with peer** (one-line rationale + reversal cost for any settled fork) separately from items escalated to the user.
 
 Write in plain English with short sentences and no filler.
